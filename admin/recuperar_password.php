@@ -89,7 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="referrer" content="no-referrer">
     <title>Recuperar contraseña · CCAI LGAC</title>
     <link rel="stylesheet" href="../assets/css/main.css">
-    <link rel="icon" type="image/png" href="../assets/logo.png">
+    <link rel="icon" type="image/svg+xml" href="<?= htmlspecialchars(LOGO_URL, ENT_QUOTES, 'UTF-8') ?>">
 </head>
 
 <body class="login-page">

@@ -50,7 +50,7 @@ $escaparRuta = static fn(string $ruta): string => str_replace('%2F', '/', rawurl
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $publicacion ? htmlspecialchars($publicacion['titulo']) . ' · CCAI LGAC' : 'Publicación no encontrada · CCAI LGAC' ?></title>
-    <link rel="icon" type="image/png" href="assets/logo.png">
+    <link rel="icon" type="image/svg+xml" href="<?= htmlspecialchars(LOGO_URL, ENT_QUOTES, 'UTF-8') ?>">
     <link rel="stylesheet" href="assets/css/main.css?v=<?= filemtime(__DIR__ . '/assets/css/main.css') ?>">
     <link rel="stylesheet" href="assets/css/publicacion.css?v=<?= filemtime(__DIR__ . '/assets/css/publicacion.css') ?>">
 </head>

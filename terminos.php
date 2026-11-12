@@ -9,7 +9,7 @@ require_once __DIR__ . '/includes/config.php';
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Términos y condiciones de uso del portal del Cuerpo Académico LGAC · CCAI.">
     <title>Términos y Condiciones · CCAI LGAC</title>
-    <link rel="icon" type="image/svg+xml" href="assets/logo-cuerpo-academico.svg">
+    <link rel="icon" type="image/svg+xml" href="<?= htmlspecialchars(LOGO_URL, ENT_QUOTES, 'UTF-8') ?>">
     <link rel="stylesheet" href="assets/css/main.css?v=<?= filemtime(__DIR__ . '/assets/css/main.css') ?>">
 </head>
 

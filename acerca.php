@@ -8,7 +8,7 @@ require_once __DIR__ . '/includes/config.php';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Acerca del Cuerpo Académico · CCAI</title>
-    <link rel="icon" type="image/svg+xml" href="assets/logo-cuerpo-academico.svg">
+    <link rel="icon" type="image/svg+xml" href="<?= htmlspecialchars(LOGO_URL, ENT_QUOTES, 'UTF-8') ?>">
     <link rel="stylesheet" href="assets/css/main.css?v=<?= filemtime(__DIR__ . '/assets/css/main.css') ?>">
 </head>
 

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#0F2942" />
+  <!-- Mitad izquierda: Engranaje de Ingeniería -->
+  <path d="M30 14H26L25 18.5C23.6 19 22.3 19.7 21.1 20.6L16.8 18.8L14.8 22.3L18.4 25.2C18.1 26.6 18 28 18 29.5C18 31 18.1 32.4 18.4 33.8L14.8 36.7L16.8 40.2L21.1 38.4C22.3 39.3 23.6 40 25 40.5L26 45H30V38C25.6 38 22 34.4 22 30C22 25.6 25.6 22 30 22V14Z" fill="#38BDF8" />
+  <!-- Línea divisoria central -->
+  <line x1="32" y1="12" x2="32" y2="52" stroke="#1E3A5F" stroke-width="2" stroke-dasharray="3 3" />
+  <!-- Mitad derecha: Pistas digitales TIC -->
+  <path d="M35 22H42L46 18" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="47.5" cy="16.5" r="2.5" fill="#38BDF8" />
+  
+  <path d="M35 30H49" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
+  <circle cx="51" cy="30" r="2.5" fill="#FFFFFF" />
+  
+  <path d="M35 38H42L46 42" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="47.5" cy="43.5" r="2.5" fill="#38BDF8" />
+</svg>

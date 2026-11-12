@@ -13,7 +13,7 @@ lgac_portal/
 ├── README.md              ← Este archivo
 │
 ├── includes/
-│   ├── config.php         ← ⚠️ EDITA AQUÍ tus datos de BD
+│   ├── config.php         ← Configuración de BD y LOGO_URL
 │   ├── auth.php           ← Funciones de sesión y seguridad
 │   └── database.sql       ← Script SQL para crear la BD
 │
@@ -35,12 +35,14 @@ lgac_portal/
 │   └── logout.php
 │
 └── assets/
-  ├── logo.png           ← Logotipo institucional
+  ├── logo-cuerpo-academico.svg ← Logotipo institucional
   ├── css/main.css       ← Estilos de paneles
   └── uploads/           ← Fotos y adjuntos cargados por usuarios
 ```
 
 ---
+
+Para cambiar el logo del sitio, actualiza `LOGO_URL` en `includes/config.php`; ese valor se usa en los favicons y en los logos visibles de todas las páginas.
 
 ## Requisitos
 

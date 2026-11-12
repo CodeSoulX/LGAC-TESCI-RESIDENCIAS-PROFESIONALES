@@ -37,6 +37,7 @@ define(
         '/'
     )
 );
+define('LOGO_URL', BASE_URL . '/assets/logo-of.svg?v=' . filemtime(__DIR__ . '/../assets/logo-of.svg'));
 
 $sessionCookieSecure = getenv('SESSION_COOKIE_SECURE');
 define(

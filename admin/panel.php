@@ -25,7 +25,7 @@ $docentes = $db->query(
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Panel Admin · CCAI LGAC</title>
   <link rel="stylesheet" href="../assets/css/main.css?v=<?= filemtime(__DIR__ . '/../assets/css/main.css') ?>">
-  <link rel="icon" type="image/png" href="../assets/logo.png">
+  <link rel="icon" type="image/svg+xml" href="<?= htmlspecialchars(LOGO_URL, ENT_QUOTES, 'UTF-8') ?>">
 </head>
 
 <body>

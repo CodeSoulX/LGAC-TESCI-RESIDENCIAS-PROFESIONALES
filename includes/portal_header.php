@@ -1,7 +1,7 @@
 <header class="institutional-header">
     <div class="portal-wrap institutional-top">
         <div class="institutional-brand">
-            <img class="institutional-logo" src="assets/logo.png" alt="">
+            <img class="institutional-logo" src="<?= htmlspecialchars(LOGO_URL, ENT_QUOTES, 'UTF-8') ?>" alt="">
             <div class="institutional-name">
                 <strong>Cuerpo Académico</strong>
                 <span>TIC aplicadas a la Ingeniería</span>
@@ -59,6 +59,5 @@
             <h1>Cuerpo Académico <span>TIC'S aplicadas a la Ingeniería</span></h1>
             <p>Investigación, docencia e innovación tecnológica para un mejor futuro.</p>
         </div>
-        <a class="portal-link-button" href="acerca.php">Conoce más <span aria-hidden="true">→</span></a>
     </div>
 </section>
