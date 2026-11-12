@@ -81,7 +81,7 @@ foreach ($imagenes as $imagen) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cuerpo Académico LGAC · CCAI</title>
+  <title>Cuerpo Académico LGAC</title>
   <meta name="description" content="Proyectos, publicaciones y actividades del Cuerpo Académico LGAC de CCAI.">
   <link rel="icon" type="image/svg+xml" href="assets/logo-cuerpo-academico.svg">
   <link rel="stylesheet" href="assets/css/main.css?v=<?= filemtime(__DIR__ . '/assets/css/main.css') ?>">
