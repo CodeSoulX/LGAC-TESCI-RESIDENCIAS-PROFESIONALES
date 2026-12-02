@@ -72,14 +72,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mi perfil · CCAI LGAC</title>
-  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/main.css?v=<?= filemtime(__DIR__ . '/../assets/css/main.css') ?>">
+  <script src="../assets/js/theme-toggle.js?v=<?= filemtime(__DIR__ . '/../assets/js/theme-toggle.js') ?>" defer></script>
   <link rel="icon" type="image/svg+xml" href="<?= htmlspecialchars(LOGO_URL, ENT_QUOTES, 'UTF-8') ?>">
 </head>
 
 <body>
   <div class="panel-layout">
     <aside class="panel-sidebar">
-      <div class="logo"><strong>CCAI · LGAC</strong><span>Panel Docente</span><span class="panel-user-name">Bienvenido, <?= htmlspecialchars($_SESSION['nombre'] ?? 'Docente') ?></span></div>
+      <div class="logo">
+        <img src="<?= htmlspecialchars(LOGO_URL, ENT_QUOTES, 'UTF-8') ?>" alt="">
+        <div class="logo-copy">
+          <strong>CCAI · LGAC</strong><span>Panel Docente</span>
+          <span class="panel-user-name">Bienvenido, <?= htmlspecialchars($_SESSION['nombre'] ?? 'Docente') ?></span>
+        </div>
+      </div>
       <ul class="sidebar-nav">
         <li><a href="panel.php">📋 Mis publicaciones</a></li>
         <li><a href="nueva_pub.php">➕ Nueva publicación</a></li>
@@ -113,7 +120,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           <?php endif; ?>
           <div class="campo" style="text-align:left;">
             <label for="foto">Cambiar foto de perfil</label>
-            <input type="file" id="foto" name="foto" accept=".jpg,.jpeg,.png,.webp">
+            <input type="file" id="foto" name="foto" accept=".jpg,.jpeg,.png,.webp,.gif">
           </div>
         </div>
 

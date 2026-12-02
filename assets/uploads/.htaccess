@@ -10,3 +10,20 @@
 </FilesMatch>
 Options -ExecCGI
 AddType text/plain .php .phtml .php3 .php4 .php5 .php7
+
+<FilesMatch "^(?!.*\.(?:jpe?g|png|webp|gif|pdf|docx?|pptx?)$).+$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  <FilesMatch "(?i)\.(?:pdf|docx?|pptx?)$">
+    Header set Content-Disposition "attachment"
+  </FilesMatch>
+</IfModule>

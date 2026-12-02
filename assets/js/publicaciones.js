@@ -1,6 +1,8 @@
 const publicationCards = [...document.querySelectorAll('.publication-card[data-category]')];
 const searchInput = document.querySelector('#publication-search');
 const categoryFilters = [...document.querySelectorAll('.publication-category-filter')];
+const categoryLabel = document.querySelector('#publication-category-label');
+const categoryDropdown = document.querySelector('.publication-filter-dropdown');
 const resultCount = document.querySelector('#publication-result-count');
 const noResults = document.querySelector('#publication-no-results');
 const previousButton = document.querySelector('#publication-previous');
@@ -12,6 +14,11 @@ let currentPage = 0;
 
 function getSelectedCategories() {
   return categoryFilters.filter(filter => filter.checked).map(filter => filter.value);
+}
+
+function updateCategoryLabel() {
+  const selectedCount = getSelectedCategories().length;
+  categoryLabel.textContent = selectedCount ? `Categorías seleccionadas: ${selectedCount}` : 'Todas las categorías';
 }
 
 function normalizeSearchText(value) {
@@ -52,6 +59,7 @@ function renderPublications() {
 
 function applyPublicationFilters() {
   currentPage = 0;
+  updateCategoryLabel();
   renderPublications();
 }
 
@@ -68,8 +76,24 @@ nextButton.addEventListener('click', () => {
 document.querySelector('#publication-reset').addEventListener('click', () => {
   categoryFilters.forEach(filter => filter.checked = false);
   searchInput.value = '';
+  categoryDropdown.open = false;
   applyPublicationFilters();
 });
+
+document.addEventListener('click', event => {
+  if (!categoryDropdown.contains(event.target)) {
+    categoryDropdown.open = false;
+  }
+});
+
+categoryDropdown.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && categoryDropdown.open) {
+    categoryDropdown.open = false;
+    categoryDropdown.querySelector('summary').focus();
+  }
+});
+
+updateCategoryLabel();
 renderPublications();
 
 const route = window.location.pathname.replace(/\/+$/, '');

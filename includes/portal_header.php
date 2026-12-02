@@ -17,8 +17,8 @@
             <div class="portal-wrap">
                 <a class="portal-shortcut" href="<?= BASE_URL ?>/Proyectos">
                     <span class="portal-shortcut-icon" aria-hidden="true"><svg viewBox="0 0 32 32">
-                            <path d="M3 9h10l3 4h13v14H3z" />
-                            <path d="M3 9V6h10l3 4" />
+                            <path d="M2.3 24V4.5a2 2 0 0 1 2-2h8.2l3.1 3.8H27a2 2 0 0 1 2 2v4.2" />
+                            <path d="M7.6 10h20.2a1.8 1.8 0 0 1 1.7 2.4l-4.9 12.3a1.8 1.8 0 0 1-1.7 1.1H3.8a1.8 1.8 0 0 1-1.7-2.4l4-11.9A2 2 0 0 1 7.6 10Z" />
                         </svg></span>
                     <span><strong>Proyectos</strong><small>Trabajo en colaboración</small></span>
                 </a>
@@ -31,9 +31,11 @@
                 </a>
                 <a class="portal-shortcut" href="<?= BASE_URL ?>/Nosotros">
                     <span class="portal-shortcut-icon" aria-hidden="true"><svg viewBox="0 0 32 32">
-                            <path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M25.2 6.8l-2.8 2.8M9.6 22.4l-2.8 2.8" />
-                            <circle cx="16" cy="16" r="8" />
-                            <path d="M13 18a3 3 0 1 1 5 2v2h-4v-2" />
+                            <circle cx="16.5" cy="13.2" r="3.6" />
+                            <path d="M18.5 16.6c-1.4 1.6-3.4 2.5-5.7 2.7l-1.5.1c-2.6.2-4.6 2.4-4.6 5v2.7c0 .7.6 1.3 1.3 1.3h11.3" />
+                            <circle cx="23" cy="21.2" r="3.8" />
+                            <path d="M23 20.7v2.3" />
+                            <circle cx="23" cy="19.1" r=".35" />
                         </svg></span>
                     <span><strong>Sobre Nosotros</strong><small>¡Conócenos!</small></span>
                 </a>
@@ -52,6 +54,7 @@
     </div>
 </header>
 <script src="<?= BASE_URL ?>/assets/js/portal-navigation.js?v=<?= filemtime(__DIR__ . '/../assets/js/portal-navigation.js') ?>" defer></script>
+<script src="<?= BASE_URL ?>/assets/js/theme-toggle.js?v=<?= filemtime(__DIR__ . '/../assets/js/theme-toggle.js') ?>" defer></script>
 <section class="portal-intro">
     <div class="portal-wrap portal-intro-row">
         <div>

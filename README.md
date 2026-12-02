@@ -46,12 +46,20 @@ Para cambiar el logo del sitio, actualiza `LOGO_URL` en `includes/config.php`; e
 
 ## Requisitos
 
-- PHP 8.0 o posterior con PDO y PDO MySQL habilitados
+- PHP 8.0 o posterior con PDO, PDO MySQL, Fileinfo y Zip habilitados
 - MySQL o MariaDB
 - Apache con `mod_rewrite`, `mod_headers` y autorización `.htaccess` habilitada (`AllowOverride`) si se usa Apache
 - XAMPP para desarrollo local
 
 ---
+
+## Seguridad de archivos y CSP
+
+Las cargas se limitan a imágenes JPEG, PNG, WEBP y GIF, además de PDF, DOC/DOCX y PPT/PPTX. El servidor valida la extensión, el MIME detectado desde el contenido y la firma del archivo; los archivos Office modernos también se inspeccionan como paquetes ZIP. En el directorio de cargas solo se sirven esos formatos y los documentos se entregan como descarga.
+
+La política CSP está habilitada en modo `Report-Only`: no bloquea recursos durante esta etapa. Revisa los avisos de Content Security Policy en la consola del navegador; actualmente se esperan avisos por estilos `style` y manejadores de eventos inline que deberán migrarse antes de activar la política como bloqueo.
+
+Para producción, es recomendable servir `assets/uploads/` desde un dominio o subdominio sin cookies ni código de la aplicación. Eso requiere configurar el dominio y el servidor de archivos en el hosting; el `.htaccess` del proyecto limita los tipos servidos y fuerza la descarga de documentos, pero no puede crear esa separación por sí solo.
 
 ## Instalación
 

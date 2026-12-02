@@ -94,37 +94,48 @@ foreach ($imagenes as $imagen) {
   <main id="inicio">
     <section class="portal-section portal-section--soft" id="publicaciones">
       <div class="portal-wrap publication-layout">
-        <aside class="publication-filters" aria-label="Filtros de publicaciones">
-          <div class="publication-filter-heading">
-            <h3>Filtros</h3>
-            <button id="publication-reset" type="button">Limpiar</button>
-          </div>
-          <div class="publication-filter-group">
-            <h4>Categorías</h4>
-            <div class="publication-filter-list">
-              <?php foreach ($categorias as $categoria): ?>
-                <label class="publication-filter-option">
-                  <input class="publication-category-filter" type="checkbox" value="<?= intval($categoria['id']) ?>">
-                  <span><?= htmlspecialchars($categoria['nombre']) ?></span>
-                </label>
-              <?php endforeach; ?>
-            </div>
-          </div>
-        </aside>
-
         <div class="publication-results">
-          <label class="publication-searchbar" for="publication-search">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="10.8" cy="10.8" r="6.8"></circle>
-              <path d="m16 16 5 5"></path>
-            </svg>
-            <input id="publication-search" type="search" placeholder="Buscar publicaciones..." autocomplete="off">
-          </label>
           <div class="portal-section-heading">
             <span class="portal-kicker">Actividad académica</span>
-            <h2>Publicaciones y productos académicos</h2>
-            <p>Explora los proyectos, productos y actividades compartidos por el cuerpo académico.</p>
+            <h2>Proyectos y productos académicos</h2>
+            <p>Descubre la investigación, los resultados y las actividades de nuestro cuerpo académico.</p>
           </div>
+          <aside class="publication-filters" aria-label="Buscar y filtrar publicaciones">
+            <div class="publication-filter-heading">
+              <div>
+                <h3>Encuentra una publicación</h3>
+                <p>Busca por texto o selecciona una o varias categorías.</p>
+              </div>
+              <button id="publication-reset" type="button">Limpiar filtros</button>
+            </div>
+            <div class="publication-filter-controls">
+              <label class="publication-searchbar" for="publication-search">
+                <span class="sr-only">Buscar por título, descripción o docente</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="10.8" cy="10.8" r="6.8"></circle>
+                  <path d="m16 16 5 5"></path>
+                </svg>
+                <input id="publication-search" type="search" placeholder="Buscar por título, descripción o docente..." autocomplete="off">
+              </label>
+              <details class="publication-filter-dropdown">
+                <summary class="publication-filter-summary">
+                  <span id="publication-category-label">Todas las categorías</span>
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7 5 5 5-5"></path></svg>
+                </summary>
+                <div class="publication-filter-menu">
+                  <h4>Categorías</h4>
+                  <div class="publication-filter-list">
+                    <?php foreach ($categorias as $categoria): ?>
+                      <label class="publication-filter-option">
+                        <input class="publication-category-filter" type="checkbox" value="<?= intval($categoria['id']) ?>">
+                        <span><?= htmlspecialchars($categoria['nombre']) ?></span>
+                      </label>
+                    <?php endforeach; ?>
+                  </div>
+                </div>
+              </details>
+            </div>
+          </aside>
           <div class="publication-result-toolbar">
             <p id="publication-result-count" aria-live="polite"></p>
             <p class="publication-page-status">Página <span id="publication-current-page">1</span> de <span id="publication-total-pages">1</span></p>
@@ -143,11 +154,11 @@ foreach ($imagenes as $imagen) {
                 $textoBusqueda = mb_strtolower($p['titulo'] . ' ' . ($p['descripcion'] ?? '') . ' ' . $p['categoria'] . ' ' . ($p['grado'] ?? '') . ' ' . $p['nombre'] . ' ' . $p['apellidos'], 'UTF-8');
                 $fechaPublicacion = strtotime($p['created_at']);
                 ?>
-                <a class="publication-card" href="publicacion.php?id=<?= intval($p['id']) ?>"
+                <article class="publication-card"
                   data-category="<?= intval($p['categoria_id']) ?>"
                   data-search="<?= htmlspecialchars($textoBusqueda, ENT_QUOTES, 'UTF-8') ?>">
                   <time class="publication-card-date" datetime="<?= date('Y-m-d', $fechaPublicacion) ?>"><?= date('j/m/Y', $fechaPublicacion) ?></time>
-                  <div class="publication-card-media">
+                  <div class="publication-card-media<?= $portada ? '' : ' publication-card-media--placeholder' ?>">
                     <?php if ($portada): ?>
                       <img src="<?= UPLOAD_URL . str_replace('%2F', '/', rawurlencode($portada['nombre_guardado'])) ?>" alt="Imagen de <?= htmlspecialchars($p['titulo']) ?>" loading="lazy">
                     <?php else: ?>
@@ -159,9 +170,9 @@ foreach ($imagenes as $imagen) {
                     <h3><?= htmlspecialchars($p['titulo']) ?></h3>
                     <p class="publication-card-summary"><?= htmlspecialchars($p['descripcion'] ?? '') ?></p>
                     <p class="publication-card-summary"><?= htmlspecialchars(trim(($p['grado'] ?? '') . ' ' . $p['nombre'] . ' ' . $p['apellidos'])) ?><?= $p['anio'] ? ' · ' . htmlspecialchars($p['anio']) : '' ?></p>
-                    <span class="publication-read-more">Leer Más</span>
+                    <a class="publication-read-more" href="publicacion.php?id=<?= intval($p['id']) ?>" aria-label="Leer más: <?= htmlspecialchars($p['titulo'], ENT_QUOTES, 'UTF-8') ?>">Leer Más</a>
                   </div>
-                </a>
+                </article>
               <?php endforeach; ?>
             </div>
             <p class="publication-empty" id="publication-no-results" hidden>No hay publicaciones que coincidan con los filtros seleccionados.</p>
@@ -187,7 +198,8 @@ foreach ($imagenes as $imagen) {
           <?php foreach (array_slice($elementosGaleria, 0, 6) as $medio): ?>
             <?php if ($medio['tipo'] === 'imagen'): ?>
               <?php $imageUrl = UPLOAD_URL . str_replace('%2F', '/', rawurlencode($medio['nombre_guardado'])); ?>
-              <a class="gallery-item" href="<?= htmlspecialchars($imageUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer">
+              <?php $imageViewerUrl = BASE_URL . '/ver_imagen.php?archivo=' . rawurlencode($medio['nombre_guardado']); ?>
+              <a class="gallery-item" href="<?= htmlspecialchars($imageViewerUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer">
                 <img src="<?= htmlspecialchars($imageUrl, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($medio['titulo']) ?>" loading="lazy">
               </a>
             <?php else: ?>

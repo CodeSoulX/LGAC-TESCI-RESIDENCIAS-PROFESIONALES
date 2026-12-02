@@ -38,12 +38,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                         continue;
                     }
 
-                    $mime = mime_content_type($files['tmp_name'][$index]);
-                    if (!in_array($mime, ALLOWED_IMAGES, true)) {
-                        $error = 'Solo se permiten imágenes JPG, PNG, WEBP o GIF.';
-                        continue;
-                    }
-
                     $file = [
                         'name' => $originalName,
                         'type' => $files['type'][$index],
@@ -51,7 +45,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                         'error' => $files['error'][$index],
                         'size' => $files['size'][$index],
                     ];
-                    $upload = subirArchivo($file, 'galeria');
+                    $upload = subirArchivo($file, 'galeria', 'imagen');
                     if (!$upload['ok']) {
                         $error = $upload['msg'];
                         continue;
@@ -140,13 +134,17 @@ $medios = $db->query(
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Galería multimedia · Admin CCAI</title>
     <link rel="stylesheet" href="../assets/css/main.css?v=<?= filemtime(__DIR__ . '/../assets/css/main.css') ?>">
+    <script src="../assets/js/theme-toggle.js?v=<?= filemtime(__DIR__ . '/../assets/js/theme-toggle.js') ?>" defer></script>
     <link rel="icon" type="image/svg+xml" href="<?= htmlspecialchars(LOGO_URL, ENT_QUOTES, 'UTF-8') ?>">
 </head>
 
 <body>
     <div class="panel-layout">
         <aside class="panel-sidebar">
-            <div class="logo"><strong>CCAI · LGAC</strong><span>Administrador</span></div>
+            <div class="logo">
+                <img src="<?= htmlspecialchars(LOGO_URL, ENT_QUOTES, 'UTF-8') ?>" alt="">
+                <div class="logo-copy"><strong>CCAI · LGAC</strong><span>Administrador</span></div>
+            </div>
             <ul class="sidebar-nav">
                 <li><a href="panel.php">👥 Docentes</a></li>
                 <li><a href="nuevo_docente.php">➕ Nuevo docente</a></li>

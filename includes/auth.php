@@ -146,39 +146,181 @@ function campoCSRF(): string
 }
 
 // ─── Subida de archivos segura ─────────────────
-function subirArchivo(array $file, string $subcarpeta): array
+function inspeccionarArchivoSubido(string $ruta, string $nombreOriginal): ?array
 {
-    if ($file['error'] !== UPLOAD_ERR_OK) {
+    $extension = strtolower(pathinfo($nombreOriginal, PATHINFO_EXTENSION));
+    $formatos = [
+        'jpg' => ['mime' => 'image/jpeg', 'mimes' => ['image/jpeg'], 'tipo' => 'imagen'],
+        'jpeg' => ['mime' => 'image/jpeg', 'mimes' => ['image/jpeg'], 'tipo' => 'imagen'],
+        'png' => ['mime' => 'image/png', 'mimes' => ['image/png'], 'tipo' => 'imagen'],
+        'webp' => ['mime' => 'image/webp', 'mimes' => ['image/webp'], 'tipo' => 'imagen'],
+        'gif' => ['mime' => 'image/gif', 'mimes' => ['image/gif'], 'tipo' => 'imagen'],
+        'pdf' => ['mime' => 'application/pdf', 'mimes' => ['application/pdf'], 'tipo' => 'documento'],
+        'doc' => [
+            'mime' => 'application/msword',
+            'mimes' => ['application/msword', 'application/x-ole-storage', 'application/vnd.ms-office'],
+            'tipo' => 'documento',
+        ],
+        'ppt' => [
+            'mime' => 'application/vnd.ms-powerpoint',
+            'mimes' => ['application/vnd.ms-powerpoint', 'application/x-ole-storage', 'application/vnd.ms-office'],
+            'tipo' => 'documento',
+        ],
+        'docx' => [
+            'mime' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'mimes' => [
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                'application/zip',
+                'application/x-zip',
+                'application/x-zip-compressed',
+            ],
+            'tipo' => 'documento',
+        ],
+        'pptx' => [
+            'mime' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+            'mimes' => [
+                'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+                'application/zip',
+                'application/x-zip',
+                'application/x-zip-compressed',
+            ],
+            'tipo' => 'documento',
+        ],
+    ];
+
+    if (!isset($formatos[$extension]) || !is_file($ruta)) {
+        return null;
+    }
+
+    $formato = $formatos[$extension];
+    $mimeDetectado = (new finfo(FILEINFO_MIME_TYPE))->file($ruta);
+    if (!is_string($mimeDetectado) || !in_array($mimeDetectado, $formato['mimes'], true)) {
+        return null;
+    }
+
+    $firma = file_get_contents($ruta, false, null, 0, 12);
+    if (!is_string($firma)) {
+        return null;
+    }
+
+    switch ($extension) {
+        case 'jpg':
+        case 'jpeg':
+            $firmaValida = substr($firma, 0, 3) === "\xFF\xD8\xFF";
+            break;
+        case 'png':
+            $firmaValida = substr($firma, 0, 8) === "\x89PNG\r\n\x1A\n";
+            break;
+        case 'webp':
+            $firmaValida = substr($firma, 0, 4) === 'RIFF' && substr($firma, 8, 4) === 'WEBP';
+            break;
+        case 'gif':
+            $firmaValida = in_array(substr($firma, 0, 6), ['GIF87a', 'GIF89a'], true);
+            break;
+        case 'pdf':
+            $firmaValida = substr($firma, 0, 5) === '%PDF-';
+            break;
+        case 'doc':
+        case 'ppt':
+            $firmaValida = substr($firma, 0, 8) === "\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1";
+            break;
+        case 'docx':
+        case 'pptx':
+            $firmaValida = substr($firma, 0, 4) === "PK\x03\x04";
+            break;
+        default:
+            return null;
+    }
+
+    if (!$firmaValida) {
+        return null;
+    }
+
+    if ($formato['tipo'] === 'imagen') {
+        $datosImagen = getimagesize($ruta);
+        if ($datosImagen === false || ($datosImagen['mime'] ?? null) !== $formato['mime']) {
+            return null;
+        }
+    } elseif ($extension === 'docx' || $extension === 'pptx') {
+        $archivoZip = new ZipArchive();
+        $resultadoApertura = $archivoZip->open($ruta);
+        if ($resultadoApertura !== true && $resultadoApertura !== ZipArchive::ER_OK) {
+            return null;
+        }
+
+        $nombrePrincipal = $extension === 'docx' ? 'word/document.xml' : 'ppt/presentation.xml';
+        $tipoPrincipal = $extension === 'docx'
+            ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml'
+            : 'application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml';
+        $metadatos = $archivoZip->statName('[Content_Types].xml');
+        $tiposContenido = is_array($metadatos) && ($metadatos['size'] ?? PHP_INT_MAX) <= 1048576
+            ? $archivoZip->getFromName('[Content_Types].xml')
+            : false;
+        $paqueteValido = $archivoZip->locateName($nombrePrincipal) !== false
+            && is_string($tiposContenido)
+            && strpos($tiposContenido, $tipoPrincipal) !== false;
+        $archivoZip->close();
+
+        if (!$paqueteValido) {
+            return null;
+        }
+    }
+
+    return [
+        'extension' => $extension,
+        'mime' => $formato['mime'],
+        'tipo' => $formato['tipo'],
+    ];
+}
+
+function subirArchivo(array $file, string $subcarpeta, ?string $tipoPermitido = null): array
+{
+    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
         return ['ok' => false, 'msg' => 'Error al subir el archivo.'];
     }
-    if ($file['size'] > MAX_FILE_SIZE) {
+
+    $rutaTemporal = $file['tmp_name'] ?? '';
+    $nombreOriginal = $file['name'] ?? '';
+    $tamanio = is_string($rutaTemporal) && is_file($rutaTemporal) ? filesize($rutaTemporal) : false;
+    if (!is_int($tamanio) || $tamanio <= 0) {
+        return ['ok' => false, 'msg' => 'El archivo está vacío o no se pudo leer.'];
+    }
+    if ($tamanio > MAX_FILE_SIZE) {
         return ['ok' => false, 'msg' => 'El archivo supera 10 MB.'];
     }
 
-    $mime = mime_content_type($file['tmp_name']);
-    $permitidos = array_merge(ALLOWED_IMAGES, ALLOWED_DOCS);
-
-    if (!in_array($mime, $permitidos)) {
-        return ['ok' => false, 'msg' => 'Tipo de archivo no permitido.'];
+    $extension = strtolower(pathinfo($nombreOriginal, PATHINFO_EXTENSION));
+    if (
+        in_array($extension, ['docx', 'pptx'], true)
+        && !class_exists(ZipArchive::class)
+    ) {
+        return ['ok' => false, 'msg' => 'El servidor no tiene habilitada la extensión ZIP para validar archivos de Office.'];
     }
 
-    $tipo = in_array($mime, ALLOWED_IMAGES) ? 'imagen' : 'documento';
-    $ext  = pathinfo($file['name'], PATHINFO_EXTENSION);
-    $nombre_guardado = bin2hex(random_bytes(16)) . '.' . strtolower($ext);
+    $validacion = inspeccionarArchivoSubido($rutaTemporal, $nombreOriginal);
+    if ($validacion === null) {
+        return ['ok' => false, 'msg' => 'La extensión, el tipo MIME y el contenido del archivo no coinciden con un formato permitido.'];
+    }
+    if ($tipoPermitido !== null && $validacion['tipo'] !== $tipoPermitido) {
+        return ['ok' => false, 'msg' => 'Solo se permiten imágenes JPG, PNG, WEBP o GIF.'];
+    }
 
-    $destDir = UPLOAD_PATH . $subcarpeta . '/';
-    if (!is_dir($destDir)) mkdir($destDir, 0755, true);
+    $destDir = UPLOAD_PATH . $subcarpeta . DIRECTORY_SEPARATOR;
+    if (!is_dir($destDir) && !mkdir($destDir, 0755, true) && !is_dir($destDir)) {
+        return ['ok' => false, 'msg' => 'No se pudo preparar la carpeta para guardar el archivo.'];
+    }
 
-    if (!move_uploaded_file($file['tmp_name'], $destDir . $nombre_guardado)) {
+    $nombreGuardado = bin2hex(random_bytes(16)) . '.' . $validacion['extension'];
+    if (!move_uploaded_file($rutaTemporal, $destDir . $nombreGuardado)) {
         return ['ok' => false, 'msg' => 'No se pudo guardar el archivo.'];
     }
 
     return [
         'ok'              => true,
-        'nombre_original' => htmlspecialchars($file['name'], ENT_QUOTES),
-        'nombre_guardado' => $subcarpeta . '/' . $nombre_guardado,
-        'tipo_mime'       => $mime,
-        'tamanio'         => $file['size'],
-        'tipo'            => $tipo,
+        'nombre_original' => htmlspecialchars($nombreOriginal, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+        'nombre_guardado' => $subcarpeta . '/' . $nombreGuardado,
+        'tipo_mime'       => $validacion['mime'],
+        'tamanio'         => $tamanio,
+        'tipo'            => $validacion['tipo'],
     ];
 }

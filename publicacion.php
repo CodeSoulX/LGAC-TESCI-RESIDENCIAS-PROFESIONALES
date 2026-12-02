@@ -94,9 +94,12 @@ $escaparRuta = static fn(string $ruta): string => str_replace('%2F', '/', rawurl
                             <h2 id="attachments-heading">Archivos y recursos</h2>
                             <div class="news-attachment-list">
                                 <?php foreach ($archivos as $archivo): ?>
-                                    <a class="news-attachment" href="<?= UPLOAD_URL . $escaparRuta($archivo['nombre_guardado']) ?>" target="_blank" rel="noopener noreferrer">
+                                    <?php $archivoUrl = $archivo['tipo'] === 'imagen'
+                                        ? BASE_URL . '/ver_imagen.php?archivo=' . rawurlencode($archivo['nombre_guardado'])
+                                        : UPLOAD_URL . $escaparRuta($archivo['nombre_guardado']); ?>
+                                    <a class="news-attachment" href="<?= htmlspecialchars($archivoUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer">
                                         <span class="news-attachment-name"><?= htmlspecialchars($archivo['nombre_original']) ?></span>
-                                        <span><?= $archivo['tipo'] === 'imagen' ? 'Ver imagen ↗' : 'Abrir archivo ↗' ?></span>
+                                        <span><?= $archivo['tipo'] === 'imagen' ? 'Ver imagen ↗' : 'Descargar archivo ↓' ?></span>
                                     </a>
                                 <?php endforeach; ?>
                             </div>
@@ -105,7 +108,10 @@ $escaparRuta = static fn(string $ruta): string => str_replace('%2F', '/', rawurl
 
                     <div class="news-actions">
                         <?php if ($primerArchivo): ?>
-                            <a class="news-action-primary" href="<?= UPLOAD_URL . $escaparRuta($primerArchivo['nombre_guardado']) ?>" target="_blank" rel="noopener noreferrer">↗ Abrir material</a>
+                            <?php $primerArchivoUrl = $primerArchivo['tipo'] === 'imagen'
+                                ? BASE_URL . '/ver_imagen.php?archivo=' . rawurlencode($primerArchivo['nombre_guardado'])
+                                : UPLOAD_URL . $escaparRuta($primerArchivo['nombre_guardado']); ?>
+                            <a class="news-action-primary" href="<?= htmlspecialchars($primerArchivoUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer"><?= $primerArchivo['tipo'] === 'imagen' ? '↗ Abrir material' : '↓ Descargar material' ?></a>
                         <?php endif; ?>
                         <button class="news-action-share" id="share-publication" type="button">↗ Compartir</button>
                         <span id="share-status" class="news-share-status" aria-live="polite"></span>
